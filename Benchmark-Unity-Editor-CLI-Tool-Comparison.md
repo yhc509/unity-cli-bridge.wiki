@@ -6,7 +6,7 @@ This page documents the raw results and analysis. The goal is not "which tool is
 
 ## Tools Tested
 
-| | **Tool A** — Declarative CLI | **Tool B** — MCP Mega-Tools | **Tool C** — Dynamic Code Execution |
+| | **kinkeep-unity-cli** — Declarative CLI | **Tool B** — MCP Mega-Tools | **Tool C** — Dynamic Code Execution |
 |---|---|---|---|
 | Design | Dedicated commands per operation | Large tools with many internal actions | General-purpose C# code execution |
 | Communication | CLI → IPC (Unix socket) | AI → Python MCP server → HTTP → Unity plugin | CLI → TCP → Unity plugin |
@@ -32,7 +32,7 @@ A 7-phase end-to-end workflow building a simple interactive scene from scratch:
 
 ## Results Summary
 
-| Metric | Tool A (Declarative) | Tool B (MCP) | Tool C (Dynamic Code) |
+| Metric | kinkeep-unity-cli | Tool B (MCP) | Tool C (Dynamic Code) |
 |--------|---------------------|-------------|----------------------|
 | Total calls | **37** | ~34 | 42 |
 | Total time | **9,798 ms** | ~40,700 ms | 31,047 ms |
@@ -45,7 +45,7 @@ A 7-phase end-to-end workflow building a simple interactive scene from scratch:
 
 ### Call Count
 
-| Phase | Tool A | Tool B | Tool C |
+| Phase | unity-cli | Tool B | Tool C |
 |-------|--------|--------|--------|
 | 1. Project status | 3 | 4 | 5 |
 | 2. Asset creation | 6 | 4+manual | 5 |
@@ -57,7 +57,7 @@ A 7-phase end-to-end workflow building a simple interactive scene from scratch:
 
 ### Time (ms)
 
-| Phase | Tool A | Tool B | Tool C |
+| Phase | unity-cli | Tool B | Tool C |
 |-------|--------|--------|--------|
 | 1. Project status | 1,096 | ~12,900 | 4,050 |
 | 2. Asset creation | 1,970 | ~4,000 | 4,891 |
@@ -71,7 +71,7 @@ A 7-phase end-to-end workflow building a simple interactive scene from scratch:
 
 This is the core comparison phase. All three tools produce the same result: a scene with Environment (parent), Cube at (0,0,0) with red material, Sphere at (3,0,0) with blue material, and a GameManager.
 
-| Task | Tool A | Tool B | Tool C |
+| Task | unity-cli | Tool B | Tool C |
 |------|--------|--------|--------|
 | Open scene | 1 call | 1 call | 1 call (dynamic code) |
 | Inspect hierarchy | 1 call | 1 call | 1 call (get-hierarchy) |
@@ -84,11 +84,11 @@ This is the core comparison phase. All three tools produce the same result: a sc
 | Final hierarchy check | 2 calls | 1 call | 2 calls (save + hierarchy) |
 | **Total** | **10** | **9** | **7** |
 
-**Key insight:** Tool C has the fewest calls (7) because C# code can batch multiple operations into one `execute-dynamic-code` call. However, each call has ~1 second overhead, so **fewer calls ≠ faster**. Tool A completes Phase 3 in 4,045 ms despite 10 calls.
+**Key insight:** Tool C has the fewest calls (7) because C# code can batch multiple operations into one `execute-dynamic-code` call. However, each call has ~1 second overhead, so **fewer calls ≠ faster**. unity-cli completes Phase 3 in 4,045 ms despite 10 calls.
 
 ## Design Trade-off Analysis
 
-### Tool A — Declarative CLI
+### kinkeep-unity-cli — Declarative CLI
 
 **Strengths:**
 - Fastest response time (265 ms avg) — direct IPC with no intermediate server
@@ -135,7 +135,7 @@ This is the core comparison phase. All three tools produce the same result: a sc
 
 ## Token Efficiency
 
-| Metric | Tool A | Tool B | Tool C |
+| Metric | unity-cli | Tool B | Tool C |
 |--------|--------|--------|--------|
 | Scene inspect (full) | 4,202 B | ~700 B | N/A (code + get-logs) |
 | Scene inspect (optimized) | **2,468 B** (`--omit-defaults`) | N/A | N/A |
@@ -144,12 +144,12 @@ This is the core comparison phase. All three tools produce the same result: a sc
 | Screenshot response | 85 B (file path) | ~250 B | 599 B |
 | Play/stop response | 19–37 B | ~50 B | 303–304 B |
 
-Tool A's `--omit-defaults` reduces material responses by **71%** and scene responses by **41%**, significantly lowering token consumption in AI agent loops.
+unity-cli's `--omit-defaults` reduces material responses by **71%** and scene responses by **41%**, significantly lowering token consumption in AI agent loops.
 
 ## Methodology
 
 - All tests ran on the same machine, same Unity project, same scenario
-- Tool A and Tool C tests were executed by sub-agents using shell commands
+- unity-cli and Tool C tests were executed by sub-agents using shell commands
 - Tool B tests were executed from the main session (MCP tools only available there)
 - Timing: shell `date +%s%3N` before/after each command (Tool B: approximate from conversation timestamps)
 - Response bytes: `wc -c` on stdout
