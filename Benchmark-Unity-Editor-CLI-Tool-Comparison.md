@@ -45,7 +45,7 @@ A 7-phase end-to-end workflow building a simple interactive scene from scratch:
 
 ### Call Count
 
-| Phase | unity-cli | Tool B | Tool C |
+| Phase | kinkeep-unity-cli | Tool B | Tool C |
 |-------|--------|--------|--------|
 | 1. Project status | 3 | 4 | 5 |
 | 2. Asset creation | 6 | 4+manual | 5 |
@@ -57,7 +57,7 @@ A 7-phase end-to-end workflow building a simple interactive scene from scratch:
 
 ### Time (ms)
 
-| Phase | unity-cli | Tool B | Tool C |
+| Phase | kinkeep-unity-cli | Tool B | Tool C |
 |-------|--------|--------|--------|
 | 1. Project status | 1,096 | ~12,900 | 4,050 |
 | 2. Asset creation | 1,970 | ~4,000 | 4,891 |
@@ -71,7 +71,7 @@ A 7-phase end-to-end workflow building a simple interactive scene from scratch:
 
 This is the core comparison phase. All three tools produce the same result: a scene with Environment (parent), Cube at (0,0,0) with red material, Sphere at (3,0,0) with blue material, and a GameManager.
 
-| Task | unity-cli | Tool B | Tool C |
+| Task | kinkeep-unity-cli | Tool B | Tool C |
 |------|--------|--------|--------|
 | Open scene | 1 call | 1 call | 1 call (dynamic code) |
 | Inspect hierarchy | 1 call | 1 call | 1 call (get-hierarchy) |
@@ -84,7 +84,7 @@ This is the core comparison phase. All three tools produce the same result: a sc
 | Final hierarchy check | 2 calls | 1 call | 2 calls (save + hierarchy) |
 | **Total** | **10** | **9** | **7** |
 
-**Key insight:** Tool C has the fewest calls (7) because C# code can batch multiple operations into one `execute-dynamic-code` call. However, each call has ~1 second overhead, so **fewer calls ≠ faster**. unity-cli completes Phase 3 in 4,045 ms despite 10 calls.
+**Key insight:** Tool C has the fewest calls (7) because C# code can batch multiple operations into one `execute-dynamic-code` call. However, each call has ~1 second overhead, so **fewer calls ≠ faster**. kinkeep-unity-cli completes Phase 3 in 4,045 ms despite 10 calls.
 
 ## Design Trade-off Analysis
 
@@ -135,7 +135,7 @@ This is the core comparison phase. All three tools produce the same result: a sc
 
 ## Token Efficiency
 
-| Metric | unity-cli | Tool B | Tool C |
+| Metric | kinkeep-unity-cli | Tool B | Tool C |
 |--------|--------|--------|--------|
 | Scene inspect (full) | 4,202 B | ~700 B | N/A (code + get-logs) |
 | Scene inspect (optimized) | **2,468 B** (`--omit-defaults`) | N/A | N/A |
@@ -144,12 +144,12 @@ This is the core comparison phase. All three tools produce the same result: a sc
 | Screenshot response | 85 B (file path) | ~250 B | 599 B |
 | Play/stop response | 19–37 B | ~50 B | 303–304 B |
 
-unity-cli's `--omit-defaults` reduces material responses by **71%** and scene responses by **41%**, significantly lowering token consumption in AI agent loops.
+kinkeep-unity-cli's `--omit-defaults` reduces material responses by **71%** and scene responses by **41%**, significantly lowering token consumption in AI agent loops.
 
 ## Methodology
 
 - All tests ran on the same machine, same Unity project, same scenario
-- unity-cli and Tool C tests were executed by sub-agents using shell commands
+- kinkeep-unity-cli and Tool C tests were executed by sub-agents using shell commands
 - Tool B tests were executed from the main session (MCP tools only available there)
 - Timing: shell `date +%s%3N` before/after each command (Tool B: approximate from conversation timestamps)
 - Response bytes: `wc -c` on stdout
@@ -167,4 +167,4 @@ The ideal setup may combine approaches: declarative commands for common operatio
 
 ---
 
-*Benchmark conducted on 2026-04-05. Results may vary with different Unity versions, project sizes, and network conditions. Tool names are anonymized — this comparison focuses on design approaches, not specific projects.*
+*Benchmark conducted on 2026-04-05. Results may vary with different Unity versions, project sizes, and network conditions. Tool B and C names are anonymized — this comparison focuses on design approaches, not specific projects.*
