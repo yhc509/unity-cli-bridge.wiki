@@ -9,7 +9,7 @@ This page documents the raw results and analysis. The goal is not "which tool is
 | | **kinkeep-unity-cli** — Declarative CLI | **Tool B** — MCP Mega-Tools | **Tool C** — Dynamic Code Execution |
 |---|---|---|---|
 | Design | Dedicated commands per operation | Large tools with many internal actions | General-purpose C# code execution |
-| Communication | CLI → IPC (Unix socket) | AI → Python MCP server → HTTP → Unity plugin | CLI → TCP → Unity plugin |
+| Communication | CLI → local IPC (Named Pipe / Unix socket) | AI → Python MCP server → HTTP → Unity plugin | CLI → TCP → Unity plugin |
 | Tool count | ~40 focused commands | ~38 mega-tools (many sub-actions) | 16 tools (1 core: `execute-dynamic-code`) |
 | Intermediate server | None | Python server required | None (Node.js CLI only) |
 | Version tested | v0.1.0 (bridge), commit `68b7679` | Latest as of 2026-04-05 | CLI v1.6.3, server v1.6.4 |
