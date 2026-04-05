@@ -37,9 +37,12 @@ A 7-phase end-to-end workflow building a simple interactive scene from scratch:
 | Total calls | **37** | ~34 | 42 |
 | Total time | **9,798 ms** | ~40,700 ms | 31,047 ms |
 | Total response bytes | **26,336** | ~41,140 | 31,708 |
+| Est. response tokens | **~7,500** | ~11,800 | ~9,100 |
 | Failures | **0** | 4 | 1 |
 | Success rate | **100%** | ~88% | 97.6% |
 | Avg response time | **265 ms** | ~1,200 ms | 739 ms |
+
+> **Token estimation:** Estimated using Claude Opus 4.6 tokenizer at ~3.5 bytes per token for JSON-heavy responses. Actual counts may vary slightly by content structure.
 
 ## Phase-by-Phase Comparison
 
@@ -137,12 +140,12 @@ This is the core comparison phase. All three tools produce the same result: a sc
 
 | Metric | kinkeep-unity-cli | Tool B | Tool C |
 |--------|--------|--------|--------|
-| Scene inspect (full) | 4,202 B | ~700 B | N/A (code + get-logs) |
-| Scene inspect (optimized) | **2,468 B** (`--omit-defaults`) | N/A | N/A |
-| Material info (full) | 2,888 B | ~3,600 B | ~5,730 B (via get-logs) |
-| Material info (optimized) | **826 B** (`--omit-defaults`) | N/A | N/A |
-| Screenshot response | 85 B (file path) | ~250 B | 599 B |
-| Play/stop response | 19–37 B | ~50 B | 303–304 B |
+| Scene inspect (full) | 4,202 B (~1,200 tok) | ~700 B (~200 tok) | N/A (code + get-logs) |
+| Scene inspect (optimized) | **2,468 B (~705 tok)** (`--omit-defaults`) | N/A | N/A |
+| Material info (full) | 2,888 B (~825 tok) | ~3,600 B (~1,030 tok) | ~5,730 B (~1,637 tok) |
+| Material info (optimized) | **826 B (~236 tok)** (`--omit-defaults`) | N/A | N/A |
+| Screenshot response | 85 B (~24 tok) | ~250 B (~71 tok) | 599 B (~171 tok) |
+| Play/stop response | 19–37 B (~5–11 tok) | ~50 B (~14 tok) | 303–304 B (~87 tok) |
 
 kinkeep-unity-cli's `--omit-defaults` reduces material responses by **71%** and scene responses by **41%**, significantly lowering token consumption in AI agent loops.
 
