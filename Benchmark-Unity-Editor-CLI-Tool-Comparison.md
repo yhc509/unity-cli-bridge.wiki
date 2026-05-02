@@ -6,7 +6,7 @@ This page documents the raw results and analysis. The goal is not "which tool is
 
 ## Tools Tested
 
-| | **kinkeep-unity-cli** — Declarative CLI | **Tool B** — MCP Mega-Tools | **Tool C** — Dynamic Code Execution |
+| | **unity-cli-bridge** — Declarative CLI | **Tool B** — MCP Mega-Tools | **Tool C** — Dynamic Code Execution |
 |---|---|---|---|
 | Design | Dedicated commands per operation | Large tools with many internal actions | General-purpose C# code execution |
 | Communication | CLI → local IPC (Named Pipe / Unix socket) | AI → Python MCP server → HTTP → Unity plugin | CLI → TCP → Unity plugin |
@@ -32,7 +32,7 @@ A 7-phase end-to-end workflow building a simple interactive scene from scratch:
 
 ## Results Summary
 
-| Metric | kinkeep-unity-cli | Tool B (MCP) | Tool C (Dynamic Code) |
+| Metric | unity-cli-bridge | Tool B (MCP) | Tool C (Dynamic Code) |
 |--------|---------------------|-------------|----------------------|
 | Total calls | **37** | ~34 | 42 |
 | Total time | **9,798 ms** | ~40,700 ms | 31,047 ms |
@@ -48,7 +48,7 @@ A 7-phase end-to-end workflow building a simple interactive scene from scratch:
 
 ### Call Count
 
-| Phase | kinkeep-unity-cli | Tool B | Tool C |
+| Phase | unity-cli-bridge | Tool B | Tool C |
 |-------|--------|--------|--------|
 | 1. Project status | 3 | 4 | 5 |
 | 2. Asset creation | 6 | 4+manual | 5 |
@@ -60,7 +60,7 @@ A 7-phase end-to-end workflow building a simple interactive scene from scratch:
 
 ### Time (ms)
 
-| Phase | kinkeep-unity-cli | Tool B | Tool C |
+| Phase | unity-cli-bridge | Tool B | Tool C |
 |-------|--------|--------|--------|
 | 1. Project status | 1,096 | ~12,900 | 4,050 |
 | 2. Asset creation | 1,970 | ~4,000 | 4,891 |
@@ -74,7 +74,7 @@ A 7-phase end-to-end workflow building a simple interactive scene from scratch:
 
 This is the core comparison phase. All three tools produce the same result: a scene with Environment (parent), Cube at (0,0,0) with red material, Sphere at (3,0,0) with blue material, and a GameManager.
 
-| Task | kinkeep-unity-cli | Tool B | Tool C |
+| Task | unity-cli-bridge | Tool B | Tool C |
 |------|--------|--------|--------|
 | Open scene | 1 call | 1 call | 1 call (dynamic code) |
 | Inspect hierarchy | 1 call | 1 call | 1 call (get-hierarchy) |
@@ -87,11 +87,11 @@ This is the core comparison phase. All three tools produce the same result: a sc
 | Final hierarchy check | 2 calls | 1 call | 2 calls (save + hierarchy) |
 | **Total** | **10** | **9** | **7** |
 
-**Key insight:** Tool C has the fewest calls (7) because C# code can batch multiple operations into one `execute-dynamic-code` call. However, each call has ~1 second overhead, so **fewer calls ≠ faster**. kinkeep-unity-cli completes Phase 3 in 4,045 ms despite 10 calls.
+**Key insight:** Tool C has the fewest calls (7) because C# code can batch multiple operations into one `execute-dynamic-code` call. However, each call has ~1 second overhead, so **fewer calls ≠ faster**. unity-cli-bridge completes Phase 3 in 4,045 ms despite 10 calls.
 
 ## Design Trade-off Analysis
 
-### kinkeep-unity-cli — Declarative CLI
+### unity-cli-bridge — Declarative CLI
 
 **Strengths:**
 - Fastest response time (265 ms avg) — direct IPC with no intermediate server
@@ -138,7 +138,7 @@ This is the core comparison phase. All three tools produce the same result: a sc
 
 ## Token Efficiency
 
-| Metric | kinkeep-unity-cli | Tool B | Tool C |
+| Metric | unity-cli-bridge | Tool B | Tool C |
 |--------|--------|--------|--------|
 | Scene inspect (full) | 4,202 B (~1,200 tok) | ~700 B (~200 tok) | N/A (code + get-logs) |
 | Scene inspect (optimized) | **2,468 B (~705 tok)** (`--omit-defaults`) | N/A | N/A |
@@ -147,7 +147,7 @@ This is the core comparison phase. All three tools produce the same result: a sc
 | Screenshot response | 85 B (~24 tok) | ~250 B (~71 tok) | 599 B (~171 tok) |
 | Play/stop response | 19–37 B (~5–11 tok) | ~50 B (~14 tok) | 303–304 B (~87 tok) |
 
-kinkeep-unity-cli's `--omit-defaults` reduces material responses by **71%** and scene responses by **41%**, significantly lowering token consumption in AI agent loops.
+unity-cli-bridge's `--omit-defaults` reduces material responses by **71%** and scene responses by **41%**, significantly lowering token consumption in AI agent loops.
 
 ## Methodology
 
