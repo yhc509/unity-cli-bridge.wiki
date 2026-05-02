@@ -152,7 +152,7 @@ unity-cli-bridge's `--omit-defaults` reduces material responses by **71%** and s
 ## Methodology
 
 - All tests ran on the same machine, same Unity project, same scenario
-- kinkeep-unity-cli and Tool C tests were executed by sub-agents using shell commands
+- unity-cli-bridge and Tool C tests were executed by sub-agents using shell commands
 - Tool B tests were executed from the main session (MCP tools only available there)
 - Timing: shell `date +%s%3N` before/after each command (Tool B: approximate from conversation timestamps)
 - Response bytes: `wc -c` on stdout
