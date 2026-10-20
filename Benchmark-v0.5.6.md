@@ -1,6 +1,6 @@
 # Benchmark: Agent Tasks on a Mid-Sized Unity 6 Project
 
-> **DRAFT, not published.** Internal review copy. Numbers come from valid runs only.
+> Numbers come from valid runs only.
 
 We gave the same four tasks to an AI agent four times over, once with each of four tools for controlling the Unity Editor. The project was a mid-sized Unity 6 URP project, not an empty sample.
 
